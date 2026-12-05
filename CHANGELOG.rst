@@ -5,6 +5,9 @@ Change log
 Next version
 ============
 
+11.1 (2026-12-05)
+=================
+
 - ``.content-editor-invisible`` (plugins of other regions, inactive tabbed
   fieldsets, deactivated plugins) uses ``display: none`` instead of
   ``visibility: hidden``. The contents no longer pile up at the top of the
