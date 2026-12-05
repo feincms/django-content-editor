@@ -118,6 +118,32 @@ def test_indent_and_outdent(page: Page, django_server, user):
 
 
 @pytest.mark.django_db
+def test_indent_and_outdent_in_iframe(page: Page, django_server, user):
+    """The keyboard shortcuts also work in editors using iframes, e.g. CKEditor
+    4, whose key events never reach the parent document."""
+    login_admin(page, django_server)
+    obj = PageModel.objects.create(title="Iframe")
+    obj.testapp_pagecontainer_set.create(title="S", region="main", ordering=10)
+    obj.testapp_pagetext_set.create(text="A", region="main", ordering=20)
+    open_page(page, django_server, obj)
+
+    page.evaluate(
+        """(selector) => {
+            const iframe = document.createElement("iframe")
+            iframe.srcdoc = "<body contenteditable>Editor</body>"
+            document.querySelector(`${selector} fieldset`).append(iframe)
+        }""",
+        TEXT.format(0),
+    )
+    editor = page.frame_locator(f"{TEXT.format(0)} iframe").locator("body")
+    editor.click()
+    page.keyboard.press("Alt+Shift+ArrowRight")
+    expect_indentation(page, TEXT.format(0), "30px")
+    page.keyboard.press("Alt+Shift+ArrowLeft")
+    expect_indentation(page, TEXT.format(0), "0px")
+
+
+@pytest.mark.django_db
 def test_indent_into_collapsed_container(page: Page, django_server, user):
     login_admin(page, django_server)
     obj = PageModel.objects.create(title="Collapsed")

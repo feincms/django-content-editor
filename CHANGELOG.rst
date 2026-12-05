@@ -5,6 +5,9 @@ Change log
 Next version
 ============
 
+- Made the Alt+Shift+Left/Right shortcuts for outdenting and indenting work
+  in editors using iframes such as CKEditor 4.
+
 11.0.2 (2026-12-05)
 ===================
 

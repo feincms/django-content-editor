@@ -797,14 +797,40 @@ export class Containers {
       if (target.classList.contains("inline_indent")) this.indent(inline)
       else this.outdent(inline)
     })
-    orderMachine.addEventListener("keydown", (e) => {
-      if (!e.altKey || !e.shiftKey) return
+    const handleKey = (e, inline) => {
+      if (!inline || !e.altKey || !e.shiftKey) return
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
-      const inline = e.target.closest(".inline-related")
-      if (!inline) return
       e.preventDefault()
       if (e.key === "ArrowRight") this.indent(inline)
       else this.outdent(inline)
+    }
+    orderMachine.addEventListener("keydown", (e) => {
+      handleKey(e, e.target.closest(".inline-related"))
+    })
+
+    // Key events don't leave iframes, e.g. those of CKEditor 4. Listen inside
+    // same-origin iframes before they can receive the focus: the parent
+    // document sees the pointer entering them and the window losing the focus
+    // to them, e.g. when tabbing. The document is checked each time because
+    // editors may replace it.
+    const documents = new WeakSet()
+    const listenInside = (iframe) => {
+      if (iframe?.tagName !== "IFRAME" || !orderMachine.contains(iframe)) return
+      let doc
+      try {
+        doc = iframe.contentDocument
+      } catch {
+        return
+      }
+      if (!doc || documents.has(doc)) return
+      documents.add(doc)
+      doc.addEventListener("keydown", (e) => {
+        handleKey(e, iframe.closest(".inline-related"))
+      })
+    }
+    orderMachine.addEventListener("mouseover", (e) => listenInside(e.target))
+    window.addEventListener("blur", () => {
+      setTimeout(() => listenInside(document.activeElement))
     })
   }
 
