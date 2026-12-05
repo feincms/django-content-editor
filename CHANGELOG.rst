@@ -5,6 +5,9 @@ Change log
 Next version
 ============
 
+11.0.3 (2026-12-05)
+===================
+
 - Made the Alt+Shift+Left/Right shortcuts for outdenting and indenting work
   in editors using iframes such as CKEditor 4.
 - Changed dragging so that the depth follows the horizontal movement of the
