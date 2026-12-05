@@ -190,20 +190,27 @@ export class Containers {
     this.depthMap = newDepthMap
   }
 
-  // Draw the outline of the container ``fromInline`` at nesting ``level``
-  // until ``untilInline`` with ``padding`` pixels below it, reusing the
-  // existing element if there is one. Containers which have an end (not open
-  // sections) get an end cap with their label if there's room for it.
-  drawOutline(
+  // Queue the outline of the container ``fromInline`` at nesting ``level``
+  // until ``untilInline`` with ``padding`` pixels below it. The outlines are
+  // drawn by ``replaceOutlines`` after all inlines have been updated: reading
+  // their positions between writes would force a layout of the whole page
+  // for every container.
+  drawOutline(fromInline, untilInline, newOutlineMap, options) {
+    newOutlineMap.set(fromInline, null)
+    ;(this.pendingOutlines ||= []).push([fromInline, untilInline, options])
+  }
+
+  // Draw an outline queued by ``drawOutline``, reusing the existing element
+  // if there is one. Containers which have an end (not open sections) get an
+  // end cap with their label if there's room for it.
+  drawQueuedOutline(
     fromInline,
-    untilInline,
     newOutlineMap,
     { open, level, padding },
+    wrapperRect,
+    from,
+    until,
   ) {
-    const wrapperRect = this.machine.wrapper.getBoundingClientRect()
-    const from = fromInline.getBoundingClientRect()
-    const until = untilInline.getBoundingClientRect()
-
     let div = this.outlineMap.get(fromInline)
     if (div) {
       this.outlineMap.delete(fromInline)
@@ -244,6 +251,24 @@ export class Containers {
   // others in the order of their containers, so that nested containers are
   // drawn above the containers around them.
   replaceOutlines(newOutlineMap) {
+    const pending = this.pendingOutlines || []
+    this.pendingOutlines = []
+    // Read all positions first (one layout), then write.
+    const wrapperRect = this.machine.wrapper.getBoundingClientRect()
+    const rects = pending.map(([fromInline, untilInline]) => [
+      fromInline.getBoundingClientRect(),
+      untilInline.getBoundingClientRect(),
+    ])
+    pending.forEach(([fromInline, , options], i) => {
+      this.drawQueuedOutline(
+        fromInline,
+        newOutlineMap,
+        options,
+        wrapperRect,
+        ...rects[i],
+      )
+    })
+
     for (const [inline, outline] of this.outlineMap) {
       outline.remove()
       inline.style.removeProperty("--ce-rail")
