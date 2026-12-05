@@ -189,6 +189,36 @@ def test_drag_chooses_depth(page: Page, django_server, user):
 
 
 @pytest.mark.django_db
+def test_drag_depth_follows_pointer_movement(page: Page, django_server, user):
+    """The depth depends on how far the pointer moved horizontally, not on
+    where it is: inlines are usually grabbed at their title, far right."""
+    login_admin(page, django_server)
+    obj = PageModel.objects.create(title="Drag out")
+    obj.testapp_pagecontainer_set.create(title="S", region="main", ordering=10)
+    obj.testapp_pagetext_set.create(text="A", region="main", ordering=20, depth=1)
+    obj.testapp_pagetext_set.create(text="B", region="main", ordering=30, depth=1)
+    open_page(page, django_server, obj)
+
+    def drag_b_after_itself(dx):
+        dispatch_drag(
+            page,
+            ("dragstart", TEXT.format(1), 300, 5),
+            *[(type, TEXT.format(1), dx, -3) for type in ("dragover", "drop")],
+            ("dragend", TEXT.format(1), 300, 5),
+        )
+
+    # Straight down keeps the depth
+    drag_b_after_itself(300)
+    expect_indentation(page, TEXT.format(1), "30px")
+
+    # One indentation to the left moves B out of the container
+    drag_b_after_itself(300 - 30)
+    expect_indentation(page, TEXT.format(1), "0px")
+    save(page)
+    assert depths(obj) == [("main", "S", 0), ("main", "A", 1), ("main", "B", 0)]
+
+
+@pytest.mark.django_db
 def test_drop_indicator_offset(page: Page, django_server, user, container_page):
     login_admin(page, django_server)
     open_page(page, django_server, container_page)

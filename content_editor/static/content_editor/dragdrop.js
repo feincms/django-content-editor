@@ -10,11 +10,13 @@ import { qsa } from "content-editor/utils"
  * ``machine`` (ordering) and ``containers`` (nesting).
  *
  * The drop position is determined by the pointer's vertical position. With
- * containers, the pointer's horizontal position chooses the depth within the
- * range allowed at that position. With closer-based sections, sections may
- * still be open at the end of a region; there, the pointer's horizontal
- * position decides how many of them the dropped inlines are moved out of. The
- * required closing plugins are added automatically.
+ * containers, the pointer's horizontal movement since grabbing the inline
+ * chooses the depth within the range allowed at that position: dragging
+ * straight down keeps the depth, moving left by one indentation outdents by
+ * one level. With closer-based sections, sections may still be open at the
+ * end of a region; there, the horizontal movement decides how many of them
+ * the dropped inlines are moved out of. The required closing plugins are
+ * added automatically.
  */
 export class DragDrop {
   constructor(ContentEditor, machine, containers) {
@@ -23,10 +25,18 @@ export class DragDrop {
     this.containers = containers
     this.dragging = null
     this.clientY = null
+    this.grabOffset = 0
 
     if (ContentEditor.allowChange) {
       this.bindDragHandlers()
     }
+  }
+
+  // The depth the dragged inline would have with its left edge where the
+  // pointer moved it. ``over`` is an inline at ``overDepth``.
+  pointerDepth(e, over, overDepth) {
+    const base = over.getBoundingClientRect().left - INDENT * overDepth
+    return Math.round((e.clientX - this.grabOffset - base) / INDENT)
   }
 
   shouldInsertAfter(inline, clientY) {
@@ -127,10 +137,9 @@ export class DragDrop {
       : depth
     if (atEnd && this.containers.closerPlugin()) {
       const open = this.containers.depthAfter(remaining)
-      const base = over.getBoundingClientRect().left - INDENT * depth
       targetDepth = Math.min(
         open,
-        Math.max(0, Math.floor((e.clientX - base) / INDENT)),
+        Math.max(0, this.pointerDepth(e, over, depth)),
       )
       close = open - targetDepth
     }
@@ -164,10 +173,9 @@ export class DragDrop {
     const maximum = previous
       ? depthOf(previous) + (this.containers.isContainer(previous) ? 1 : 0)
       : 0
-    const base = over.getBoundingClientRect().left - INDENT * overDepth
     const depth = Math.max(
       minimum,
-      Math.min(maximum, Math.floor((e.clientX - base) / INDENT)),
+      Math.min(maximum, this.pointerDepth(e, over, overDepth)),
     )
 
     return {
@@ -233,6 +241,7 @@ export class DragDrop {
 
       this.dragging = e.target.closest(".inline-related")
       this.dragging.classList.add("fs-dragging", "selected")
+      this.grabOffset = e.clientX - this.dragging.getBoundingClientRect().left
 
       e.dataTransfer.dropEffect = "move"
       e.dataTransfer.effectAllowed = "move"

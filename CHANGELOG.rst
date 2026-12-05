@@ -7,6 +7,11 @@ Next version
 
 - Made the Alt+Shift+Left/Right shortcuts for outdenting and indenting work
   in editors using iframes such as CKEditor 4.
+- Changed dragging so that the depth follows the horizontal movement of the
+  pointer instead of its position: dragging straight down keeps the depth,
+  moving left by one indentation outdents by one level. Items are usually
+  grabbed at their title, which used to drop them at the deepest level
+  allowed, so moving them out of a container was hard to discover.
 
 11.0.2 (2026-12-05)
 ===================

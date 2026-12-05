@@ -120,8 +120,10 @@ if that is a container.
 In the editor, containers are drawn around their contents, and they are
 collapsed, moved, cloned and deleted together with their contents:
 
-- While dragging, the horizontal pointer position chooses the depth within
-  the range allowed at the drop position. Dropping never splits a container.
+- While dragging, the depth stays the same when the pointer moves straight
+  down or up; moving it left or right by one indentation outdents or indents
+  the item by one level, within the range allowed at the drop position.
+  Dropping never splits a container.
 - The buttons in the header of each item and Alt+Shift+Left/Right indent and
   outdent items directly. Outdenting an item also outdents its following
   siblings.
@@ -163,8 +165,8 @@ keeping sections balanced:
 
 - Adding a section opener adds the closing plugin right after it.
 - Dragging items below the end of a region where sections are still open
-  closes those sections first if the pointer is moved to the left, into the
-  indentation of an outer level.
+  closes those sections first if the pointer is moved to the left by the
+  indentation of one or more levels.
 
 Marking a section opener for deletion asks whether only the opener and its
 closing plugin should be marked for deletion, or the contents of the section
