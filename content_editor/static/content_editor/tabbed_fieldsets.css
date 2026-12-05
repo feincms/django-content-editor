@@ -1,14 +1,10 @@
 /* Tabbed fieldsets CSS - minimal styles for RefinedModelAdmin */
 
 .content-editor-invisible {
-  /* We can't simply use display: none. Some admin widgets need to know
-   * their dimensions, so we can't have that -- use an alternative way
-   * to hide the modules. */
-  visibility: hidden !important;
-  height: 0 !important;
-  border: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
+  /* Removed from the layout. With visibility: hidden the contents piled up
+   * on top of each other, and IntersectionObserver reported them as
+   * visible, which made lazily started editors start on load. */
+  display: none !important;
 }
 
 /* Basic tabbed interface styles */

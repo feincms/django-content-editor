@@ -5,6 +5,15 @@ Change log
 Next version
 ============
 
+- ``.content-editor-invisible`` (plugins of other regions, inactive tabbed
+  fieldsets, deactivated plugins) uses ``display: none`` instead of
+  ``visibility: hidden``. The contents no longer pile up at the top of the
+  editor, where ``IntersectionObserver`` reported them as visible: rich text
+  editors which start lazily when they come near the viewport started for
+  every region on load. Widgets which measure themselves while hidden get no
+  dimensions anymore; the next django-imagefield release positions
+  its PPOI point without them.
+
 11.0.3 (2026-12-05)
 ===================
 

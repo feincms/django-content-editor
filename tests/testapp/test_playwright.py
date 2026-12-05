@@ -1048,3 +1048,39 @@ def test_nested_collapsed_section_stays_hidden_after_saving(
         re.compile(r"\bcollapsed\b")
     )
     expect(page.locator("#testapp_richtext_set-0")).to_be_hidden()
+
+
+INTERSECTING = """(selector) => new Promise((resolve) => {
+    const observer = new IntersectionObserver((entries) => {
+        observer.disconnect()
+        resolve(entries[0].isIntersecting)
+    })
+    observer.observe(document.querySelector(selector))
+})"""
+
+
+@pytest.mark.django_db
+def test_other_regions_do_not_intersect(page: Page, django_server, client, user):
+    """Plugins of other regions must not count as visible for an
+    IntersectionObserver, which lazily initialized editors rely on."""
+    login_admin(page, django_server)
+    article = Article.objects.create(title="Regions")
+    main = article.testapp_richtext_set.create(
+        text="<p>Main</p>", region="main", ordering=10
+    )
+    sidebar = article.testapp_richtext_set.create(
+        text="<p>Sidebar</p>", region="sidebar", ordering=10
+    )
+    page.goto(f"{django_server}/admin/testapp/article/{article.pk}/change/")
+    page.wait_for_selector(".tabs.regions")
+
+    def selector(plugin):
+        return f'.inline-related:has(input[name$="-id"][value="{plugin.pk}"])'
+
+    assert page.evaluate(INTERSECTING, selector(main))
+    assert not page.evaluate(INTERSECTING, selector(sidebar))
+
+    page.click(".tabs.regions .tab:has-text('sidebar region')")
+    expect(page.locator(selector(sidebar))).to_be_visible()
+    assert page.evaluate(INTERSECTING, selector(sidebar))
+    assert not page.evaluate(INTERSECTING, selector(main))
