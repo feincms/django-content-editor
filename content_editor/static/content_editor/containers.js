@@ -32,6 +32,8 @@ export const INDENT = 30
 // container ending at the same child, in pixels
 const END_PADDING = 24
 const NESTED_END_PADDING = 16
+// Additional space between a container and a container directly following it
+const CONTAINER_GAP = 16
 // Containers are drawn using this many colours, by nesting level
 const DEPTH_COLORS = 4
 
@@ -359,11 +361,14 @@ export class Containers {
     }
 
     // Make room for the padding below the following inline or at the end of
-    // the region.
+    // the region. Containers following the end of other containers are moved
+    // further down, so that consecutive containers in the same colour don't
+    // look like one.
     let space = 0
     for (const inline of inlines) {
       if (inline.classList.contains("content-editor-hide")) continue
-      inline.style.setProperty("--container-end-space", `${space}px`)
+      const gap = space && newChildrenMap.has(inline) ? CONTAINER_GAP : 0
+      inline.style.setProperty("--container-end-space", `${space + gap}px`)
       const count = ends.get(inline)
       space = count ? END_PADDING + NESTED_END_PADDING * (count - 1) : 0
     }

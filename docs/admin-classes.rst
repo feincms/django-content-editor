@@ -134,8 +134,9 @@ collapsed, moved, cloned and deleted together with their contents:
 - Marking a container for deletion asks whether only the container should be
   marked for deletion (its contents move one level up), or the contents too.
 - Each container has a rail on the left in the colour of its nesting level
-  and ends with an "End of ..." label. The rails of the containers containing
-  the hovered or focused item are emphasized.
+  and ends with an "End of ..." label. Consecutive containers are separated by
+  additional space. The rails of the containers containing the hovered or
+  focused item are emphasized.
 - The sticky region tabs show the containers containing the topmost visible
   item; clicking one scrolls to it.
 

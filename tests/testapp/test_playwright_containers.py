@@ -79,6 +79,30 @@ def test_containers_are_drawn(page: Page, django_server, user, container_page):
 
 
 @pytest.mark.django_db
+def test_consecutive_containers_are_separated(page: Page, django_server, user):
+    """Consecutive containers at the same level have the same colour, so the
+    second one starts further down to keep them apart."""
+    login_admin(page, django_server)
+    obj = PageModel.objects.create(title="Consecutive")
+    for index, title in enumerate("ST"):
+        obj.testapp_pagecontainer_set.create(
+            title=title, region="main", ordering=10 + 20 * index
+        )
+        obj.testapp_pagetext_set.create(
+            text=title.lower(), region="main", ordering=20 + 20 * index, depth=1
+        )
+    open_page(page, django_server, obj)
+
+    outlines = page.locator(".order-machine-container")
+    expect(outlines).to_have_count(2)
+    first = outlines.nth(0).bounding_box()
+    second = outlines.nth(1).bounding_box()
+    if first["y"] > second["y"]:
+        first, second = second, first
+    assert second["y"] - (first["y"] + first["height"]) >= 20
+
+
+@pytest.mark.django_db
 def test_indent_and_outdent(page: Page, django_server, user):
     login_admin(page, django_server)
     obj = PageModel.objects.create(title="Indent")

@@ -12,6 +12,10 @@ Next version
   moving left by one indentation outdents by one level. Items are usually
   grabbed at their title, which used to drop them at the deepest level
   allowed, so moving them out of a container was hard to discover.
+- Separated consecutive containers: outlines have a top edge, and a container
+  directly following the end of another container starts further down.
+  Containers are coloured by their nesting level, so consecutive containers at
+  the same level looked like one.
 
 11.0.2 (2026-12-05)
 ===================

@@ -104,7 +104,8 @@ html {
 /* Containers: a rail on the left in the colour of the nesting level, a tint
  * which is strongest for outermost containers and an end cap with the label
  * of the container. The tint is opaque so that nested containers cover the
- * containers around them instead of getting darker. */
+ * containers around them instead of getting darker. The top and bottom edges
+ * separate consecutive containers in the same colour. */
 .order-machine-container {
   position: absolute;
   background: color-mix(
@@ -113,6 +114,7 @@ html {
     var(--body-bg, #fff)
   );
   border-left: 3px solid var(--ce-rail);
+  border-top: 1px solid var(--ce-rail);
   border-bottom: 1px solid var(--ce-rail);
   border-radius: var(--admin-radius, 4px);
   pointer-events: none;
