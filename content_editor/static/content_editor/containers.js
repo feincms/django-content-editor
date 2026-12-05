@@ -368,7 +368,8 @@ export class Containers {
     for (const inline of inlines) {
       if (inline.classList.contains("content-editor-hide")) continue
       const gap = space && newChildrenMap.has(inline) ? CONTAINER_GAP : 0
-      inline.style.setProperty("--container-end-space", `${space + gap}px`)
+      inline.style.setProperty("--container-end-space", `${space}px`)
+      inline.style.setProperty("--container-gap", `${gap}px`)
       const count = ends.get(inline)
       space = count ? END_PADDING + NESTED_END_PADDING * (count - 1) : 0
     }

@@ -99,7 +99,15 @@ def test_consecutive_containers_are_separated(page: Page, django_server, user):
     second = outlines.nth(1).bounding_box()
     if first["y"] > second["y"]:
         first, second = second, first
-    assert second["y"] - (first["y"] + first["height"]) >= 20
+    first_end = first["y"] + first["height"]
+    assert second["y"] - first_end >= 20
+
+    # The insert button for adding an item before T is in the gap
+    target = page.locator(
+        f"{CONTAINER.format(1)} > .order-machine-insert-target:not(.nested)"
+    ).bounding_box()
+    assert first_end <= target["y"]
+    assert target["y"] + target["height"] <= second["y"]
 
 
 @pytest.mark.django_db

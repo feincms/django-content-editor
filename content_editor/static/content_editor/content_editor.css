@@ -164,7 +164,11 @@ html {
   border: 1px solid var(--ce-plugin-border);
   border-radius: var(--_radius);
   background: var(--body-bg, #fff);
-  margin-top: calc(15px + var(--container-end-space, 0px));
+  margin-top: calc(
+    15px +
+    var(--container-end-space, 0px) +
+    var(--container-gap, 0px)
+  );
 }
 
 .order-machine .inline-related > h3 {
@@ -507,7 +511,8 @@ h3[draggable] {
 .order-machine-insert-target {
   position: absolute;
   left: -26px;
-  top: -20px;
+  /* In the middle of the gap between consecutive containers */
+  top: calc(-20px - var(--container-gap, 0px) / 2);
   font-size: 1.25rem;
   width: 20px;
   height: 20px;
@@ -533,7 +538,8 @@ h3[draggable] {
 .order-machine-insert-target.nested {
   top: calc(
     -10px -
-    var(--container-end-space, 0px) +
+    var(--container-end-space, 0px) -
+    var(--container-gap, 0px) +
     var(--insert-target-offset, 0px)
   );
 }
