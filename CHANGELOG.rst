@@ -5,6 +5,9 @@ Change log
 Next version
 ============
 
+11.0.2 (2026-12-05)
+===================
+
 - Sped up drawing the container outlines on large pages by reading the
   positions of all plugins at once instead of forcing a layout of the page for
   every container.
