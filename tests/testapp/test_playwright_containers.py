@@ -95,19 +95,34 @@ def test_consecutive_containers_are_separated(page: Page, django_server, user):
 
     outlines = page.locator(".order-machine-container")
     expect(outlines).to_have_count(2)
-    first = outlines.nth(0).bounding_box()
-    second = outlines.nth(1).bounding_box()
-    if first["y"] > second["y"]:
-        first, second = second, first
-    first_end = first["y"] + first["height"]
-    assert second["y"] - first_end >= 20
-
-    # The insert button for adding an item before T is in the gap
-    target = page.locator(
+    # The insert button for adding an item before T
+    target_locator = page.locator(
         f"{CONTAINER.format(1)} > .order-machine-insert-target:not(.nested)"
-    ).bounding_box()
-    assert first_end <= target["y"]
-    assert target["y"] + target["height"] <= second["y"]
+    )
+
+    def measure():
+        first, second = sorted(
+            (outlines.nth(0).bounding_box(), outlines.nth(1).bounding_box()),
+            key=lambda box: box["y"],
+        )
+        return first["y"] + first["height"], second["y"], target_locator.bounding_box()
+
+    def check(first_end, second_y, target):
+        assert second_y - first_end >= 20
+        # The insert button is in the gap
+        assert first_end <= target["y"]
+        assert target["y"] + target["height"] <= second_y
+
+    # The layout shifts while the page loads and the outlines are redrawn
+    # shortly after, so wait for them to catch up
+    for _ in range(50):
+        try:
+            check(*measure())
+            break
+        except AssertionError:
+            page.wait_for_timeout(100)
+    else:
+        check(*measure())
 
 
 @pytest.mark.django_db
