@@ -436,6 +436,7 @@ h3[draggable] {
   margin: -4px 4px -4px 0;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: not a breadcrumb button */
 .inline_depth button {
   border: none;
   background: none;
@@ -605,11 +606,13 @@ dialog.container-delete .submit-row {
   margin: 0;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: not a plugin header delete button */
 dialog.container-delete .delete {
   background: var(--delete-button-bg, #ba2121);
   color: var(--button-fg, #fff);
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: not a plugin header delete button */
 dialog.container-delete .delete:is(:hover, :focus) {
   background: var(--delete-button-hover-bg, #a41515);
 }

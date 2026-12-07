@@ -101,10 +101,10 @@ class ContentEditorChecks(ModelAdminChecks):
 
 
 class ContentEditorInlineChecks(InlineModelAdminChecks):
-    def check(self, inline_obj, **kwargs):
-        errors = super().check(inline_obj, **kwargs)
-        errors.extend(self.check_content_editor_iterable_regions(inline_obj))
-        errors.extend(self.check_content_editor_sections(inline_obj))
+    def check(self, admin_obj, **kwargs):
+        errors = super().check(admin_obj, **kwargs)
+        errors.extend(self.check_content_editor_iterable_regions(admin_obj))
+        errors.extend(self.check_content_editor_sections(admin_obj))
         return errors
 
     def check_content_editor_iterable_regions(self, obj):
@@ -347,14 +347,11 @@ class ContentEditor(RefinedModelAdmin):
             ],
         )
 
-    def render_change_form(self, request, context, **kwargs):
-        response = super().render_change_form(request, context, **kwargs)
-
-        response.context_data["media"] = response.context_data[
-            "media"
-        ] + self._content_editor_media(request, response.context_data)
-
-        return response
+    def render_change_form(self, request, context, *args, **kwargs):
+        context["media"] = context["media"] + self._content_editor_media(
+            request, context
+        )
+        return super().render_change_form(request, context, *args, **kwargs)
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
@@ -402,7 +399,7 @@ class ContentEditor(RefinedModelAdmin):
 
         regions = defaultdict(list)
         for inline in inlines:
-            for plugin in inline.get_queryset(request).filter(**{inline.fk_name: obj}):
+            for plugin in inline.get_queryset(request).filter(**{inline.fk_name: obj}):  # ty: ignore[invalid-argument-type]
                 regions[plugin.region].append((plugin, _is_container(inline.model)))
 
         for plugins in regions.values():
@@ -436,7 +433,7 @@ class CloneForm(forms.Form):
     def clean(self):
         data = super().clean()
 
-        plugins = self.data.getlist("_clone")
+        plugins = self.data.getlist("_clone")  # ty: ignore[missing-attribute]
 
         objects = defaultdict(set)
         for plugin in plugins:

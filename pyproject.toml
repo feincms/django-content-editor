@@ -55,6 +55,11 @@ optional-dependencies.tests = [
 ]
 urls.Homepage = "https://github.com/matthiask/django-content-editor/"
 
+[dependency-groups]
+dev = [
+  "django-types",
+]
+
 [tool.hatch]
 version.path = "content_editor/__init__.py"
 build.include = [
@@ -119,6 +124,9 @@ lint.per-file-ignores."*/migrat*/*" = [
 lint.isort.combine-as-imports = true
 lint.isort.lines-after-imports = 2
 lint.mccabe.max-complexity = 15
+
+[tool.ty]
+src.include = [ "content_editor" ]
 
 [tool.pytest]
 ini_options.python_files = [ "test_*.py", "tests.py" ]

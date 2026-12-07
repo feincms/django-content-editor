@@ -8,16 +8,16 @@
 }
 
 /* Basic tabbed interface styles */
+.tabs {
+  display: flex;
+}
+
 #tabbed .tabs {
   border-bottom: 1px solid var(--hairline-color, #e8e8e8);
 }
 
 #tabbed .modules {
   margin-bottom: 30px;
-}
-
-.tabs {
-  display: flex;
 }
 
 .tabs > .tab {

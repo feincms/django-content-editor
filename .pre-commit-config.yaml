@@ -25,16 +25,21 @@ repos:
         args: [--unsafe-fixes]
       - id: ruff-format
   - repo: https://github.com/biomejs/pre-commit
-    rev: v2.6.8
+    rev: v2.6.10
     hooks:
       - id: biome-check
         args: [--unsafe]
         verbose: true
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.31.3
+    rev: v2.31.4
     hooks:
       - id: pyproject-fmt
   - repo: https://github.com/abravalheri/validate-pyproject
     rev: "v0.27"
     hooks:
       - id: validate-pyproject
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.2.0
+    hooks:
+      - id: ty
+        args: [--isolated]

@@ -5,6 +5,14 @@ Change log
 Next version
 ============
 
+- Started type checking the package with `ty <https://docs.astral.sh/ty/>`__
+  and django-types as a pre-commit hook.
+- Changed ``ContentEditor.render_change_form`` to add the content editor's
+  media to the context before calling ``super()`` instead of patching the
+  response's ``context_data`` afterwards.
+- Imported ``mark_safe`` from ``django.utils.safestring`` instead of
+  ``django.utils.html``, which only re-exports it.
+
 11.1 (2026-12-05)
 =================
 

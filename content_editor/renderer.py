@@ -50,7 +50,7 @@ def render_in_context(context, template, local_context=None):
 
     if not hasattr(template, "render"):  # Quacks like a template?
         try:
-            engine = context.template.engine
+            engine = context.template.engine  # ty: ignore[missing-union-attribute]
         except AttributeError:
             engine = Engine.get_default()
 
