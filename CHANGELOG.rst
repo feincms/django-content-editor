@@ -12,7 +12,8 @@ Next version
 ===================
 
 - Started type checking the package with `ty <https://docs.astral.sh/ty/>`__
-  and django-types as a pre-commit hook.
+  and django-types as a pre-commit hook. pre-commit.ci skips it since it
+  needs network access to install the project's dependencies.
 - Changed ``ContentEditor.render_change_form`` to add the content editor's
   media to the context before calling ``super()`` instead of patching the
   response's ``context_data`` afterwards.

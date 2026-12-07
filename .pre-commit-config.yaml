@@ -1,4 +1,6 @@
 exclude: ".yarn/|yarn.lock|\\.min\\.(css|js)$"
+ci:
+  skip: [ty]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
