@@ -298,6 +298,7 @@ export class DragDrop {
 
       if (this.ContentEditor.usesDepth) {
         this.dropAtDepth(target, moving)
+        this.markDropped(moving)
         return
       }
 
@@ -325,7 +326,25 @@ export class DragDrop {
       }
 
       this.machine.updateContainers()
+      this.markDropped(moving)
     })
+  }
+
+  // Briefly highlight the dropped inlines so that it is visible where they
+  // ended up. Hidden inlines are skipped, their animation would only start
+  // when they are shown.
+  markDropped(inlines) {
+    for (const el of inlines) {
+      if (el.classList.contains("content-editor-hide")) continue
+      el.classList.remove("fs-dropped")
+      void el.offsetWidth // Restart the animation
+      el.classList.add("fs-dropped")
+      el.addEventListener(
+        "animationend",
+        () => el.classList.remove("fs-dropped"),
+        { once: true },
+      )
+    }
   }
 
   ensureDraggable(inline) {

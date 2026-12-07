@@ -296,6 +296,13 @@ def test_drag_container_with_contents(page: Page, django_server, user, container
 
     drag_after(page, CONTAINER.format(0), TEXT.format(1), dx=5)
 
+    # The dropped inlines are highlighted briefly
+    dropped = re.compile(r"\bfs-dropped\b")
+    expect(page.locator(CONTAINER.format(0))).to_have_class(dropped)
+    expect(page.locator(TEXT.format(0))).to_have_class(dropped)
+    expect(page.locator(TEXT.format(1))).not_to_have_class(dropped)
+    expect(page.locator(CONTAINER.format(0))).not_to_have_class(dropped)
+
     save(page)
     assert depths(container_page) == [
         ("main", "B", 0),

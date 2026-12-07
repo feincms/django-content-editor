@@ -483,6 +483,17 @@ h3[draggable] {
   opacity: 0.5;
 }
 
+.order-machine .inline-related.fs-dropped > h3 {
+  animation: fs-dropped 2s ease-in;
+}
+
+@keyframes fs-dropped {
+  from {
+    color: var(--button-fg, #fff);
+    background-color: var(--button-bg, #79aec8);
+  }
+}
+
 .fs-dragover::before {
   content: " ";
   display: block;

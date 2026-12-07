@@ -14,6 +14,8 @@ Next version
   indentation instead of half of it before the depth changes. Dragging
   slightly askew no longer moves plugins into or out of containers by
   accident.
+- Added a brief highlight of dropped plugins, so that it is visible where they
+  ended up.
 - Imported ``mark_safe`` from ``django.utils.safestring`` instead of
   ``django.utils.html``, which only re-exports it.
 
