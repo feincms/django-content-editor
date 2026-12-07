@@ -10,6 +10,10 @@ Next version
 - Changed ``ContentEditor.render_change_form`` to add the content editor's
   media to the context before calling ``super()`` instead of patching the
   response's ``context_data`` afterwards.
+- Changed dragging so that the pointer has to move sideways by 70% of an
+  indentation instead of half of it before the depth changes. Dragging
+  slightly askew no longer moves plugins into or out of containers by
+  accident.
 - Imported ``mark_safe`` from ``django.utils.safestring`` instead of
   ``django.utils.html``, which only re-exports it.
 

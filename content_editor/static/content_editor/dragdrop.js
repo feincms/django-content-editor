@@ -1,6 +1,10 @@
 import { INDENT } from "content-editor/containers"
 import { qsa } from "content-editor/utils"
 
+// Fraction of an indentation the pointer has to move sideways before the
+// depth changes, so that dragging slightly askew keeps the depth
+const DEPTH_THRESHOLD = 0.7
+
 /*
  * DRAG & DROP
  *
@@ -26,6 +30,7 @@ export class DragDrop {
     this.dragging = null
     this.clientY = null
     this.grabOffset = 0
+    this.grabDepth = 0
 
     if (ContentEditor.allowChange) {
       this.bindDragHandlers()
@@ -36,7 +41,9 @@ export class DragDrop {
   // pointer moved it. ``over`` is an inline at ``overDepth``.
   pointerDepth(e, over, overDepth) {
     const base = over.getBoundingClientRect().left - INDENT * overDepth
-    return Math.round((e.clientX - this.grabOffset - base) / INDENT)
+    const moved = (e.clientX - this.grabOffset - base) / INDENT - this.grabDepth
+    const levels = Math.floor(Math.abs(moved) + 1 - DEPTH_THRESHOLD)
+    return this.grabDepth + Math.sign(moved) * levels
   }
 
   shouldInsertAfter(inline, clientY) {
@@ -242,6 +249,7 @@ export class DragDrop {
       this.dragging = e.target.closest(".inline-related")
       this.dragging.classList.add("fs-dragging", "selected")
       this.grabOffset = e.clientX - this.dragging.getBoundingClientRect().left
+      this.grabDepth = this.containers.depthMap.get(this.dragging) || 0
 
       e.dataTransfer.dropEffect = "move"
       e.dataTransfer.effectAllowed = "move"

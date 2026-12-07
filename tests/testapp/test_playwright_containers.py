@@ -258,6 +258,10 @@ def test_drag_depth_follows_pointer_movement(page: Page, django_server, user):
     drag_b_after_itself(300)
     expect_indentation(page, TEXT.format(1), "30px")
 
+    # Slipping sideways by less than most of an indentation keeps it too
+    drag_b_after_itself(300 - 20)
+    expect_indentation(page, TEXT.format(1), "30px")
+
     # One indentation to the left moves B out of the container
     drag_b_after_itself(300 - 30)
     expect_indentation(page, TEXT.format(1), "0px")
@@ -291,6 +295,7 @@ def test_drag_container_with_contents(page: Page, django_server, user, container
     open_page(page, django_server, container_page)
 
     drag_after(page, CONTAINER.format(0), TEXT.format(1), dx=5)
+
     save(page)
     assert depths(container_page) == [
         ("main", "B", 0),
