@@ -7,6 +7,8 @@ Next version
 
 - Dropped support for Python 3.10, Django 4.2 and Django 5.1. The minimum
   versions are now Python 3.11 and Django 5.2.
+- Switched to ``functools.cached_property`` since Django's
+  ``cached_property`` is deprecated in Django's main branch.
 
 11.1.1 (2026-12-09)
 ===================

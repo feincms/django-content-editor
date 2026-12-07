@@ -3,11 +3,12 @@ import warnings
 from collections import deque
 from collections.abc import Sequence
 from contextvars import ContextVar
+from functools import cached_property
 
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.template import Context, Engine
-from django.utils.functional import SimpleLazyObject, cached_property
+from django.utils.functional import SimpleLazyObject
 from django.utils.safestring import mark_safe
 
 from content_editor.contents import contents_for_item
