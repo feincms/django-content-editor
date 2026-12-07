@@ -211,6 +211,9 @@ ContentEditorInline automatically adds the `region`, `ordering` and `depth` (if 
   what the diff already says; only add a body when the _why_ isn't obvious.
 - Never add attribution to commits: no `Co-Authored-By` trailers, no
   "Generated with ..." lines, no other agent or tool attribution.
+- Add an entry to the "Next version" section of `CHANGELOG.rst` with every
+  change users or contributors would notice (behavior, API, tooling), in the
+  same commit as the change. Purely cosmetic lint fixes don't need one.
 - Never use `--no-verify` or skip hooks
 - Stage specific files by name (avoid `git add -A`)
 - Watch for sensitive files (.env, credentials) before staging
