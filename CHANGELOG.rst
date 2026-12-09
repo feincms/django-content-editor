@@ -5,6 +5,9 @@ Change log
 Next version
 ============
 
+11.1.1 (2026-12-09)
+===================
+
 - Started type checking the package with `ty <https://docs.astral.sh/ty/>`__
   and django-types as a pre-commit hook.
 - Changed ``ContentEditor.render_change_form`` to add the content editor's
