@@ -363,7 +363,7 @@ export class Machine {
     )
 
     delegate(this.orderMachine, "click", ".inline-related>h3", (e, target) => {
-      if (e.ctrlKey) {
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
         target.closest(".inline-related").classList.toggle("selected")
       } else if (

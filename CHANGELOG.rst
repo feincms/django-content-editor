@@ -21,6 +21,8 @@ Next version
 - Added a ``concrete_plugins()`` classmethod to plugin base classes which
   returns all concrete (neither abstract nor proxy) plugin models derived from
   them, e.g. for passing them to ``contents_for_item``.
+- Made Cmd+click select plugins on macOS, where Ctrl+click opens the context
+  menu instead of selecting.
 
 11.1 (2026-12-05)
 =================

@@ -323,7 +323,7 @@ def test_drag_ignores_selection_in_other_regions(page: Page, django_server, user
 
     # Select A, then drag in another region
     page.locator(f"{TEXT.format(0)} > h3").click(
-        modifiers=["Control"], position={"x": 5, "y": 5}
+        modifiers=["ControlOrMeta"], position={"x": 5, "y": 5}
     )
     expect(page.locator(TEXT.format(0))).to_have_class(re.compile("selected"))
     page.click(".tabs.regions .tab[data-region='sidebar']")
