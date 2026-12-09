@@ -4,7 +4,20 @@ from django.test.utils import CaptureQueriesContext
 
 from content_editor.contents import Contents, contents_for_item
 from content_editor.models import Region
-from testapp.models import Article, Download, Page, PageText, RichText
+from testapp.models import (
+    Article,
+    ArticleLink,
+    ArticlePlugin,
+    CloseSection,
+    Download,
+    JSONPlugin,
+    Page,
+    PageContainer,
+    PagePlugin,
+    PageText,
+    RichText,
+    Section,
+)
 
 
 @pytest.mark.django_db
@@ -84,3 +97,26 @@ def test_invalid_content_regions():
         _read = c._blub
     with pytest.raises(KeyError):
         c["_blub"]
+
+
+def test_concrete_plugins():
+    assert ArticlePlugin.concrete_plugins() == [
+        RichText,
+        Download,
+        ArticleLink,
+        Section,
+        CloseSection,
+        JSONPlugin,
+    ]
+    assert PagePlugin.concrete_plugins() == [PageText, PageContainer]
+    assert RichText.concrete_plugins() == [RichText]
+
+
+@pytest.mark.django_db
+def test_contents_for_item_concrete_plugins():
+    article = Article.objects.create(title="Test")
+    RichText.objects.create(parent=article, region="main", ordering=1, text="Hi")
+    Download.objects.create(parent=article, region="main", ordering=2, file="x")
+
+    contents = contents_for_item(article, plugins=ArticlePlugin.concrete_plugins())
+    assert [type(plugin) for plugin in contents.main] == [RichText, Download]

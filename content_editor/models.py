@@ -77,6 +77,22 @@ class PluginBase(models.Model):
     def get_queryset(cls):
         return cls.objects.all()
 
+    @classmethod
+    def concrete_plugins(cls):
+        """
+        Return this class and all its subclasses which are neither abstract
+        nor proxies, e.g. for passing them as ``plugins`` to
+        ``contents_for_item``
+        """
+        plugins = []
+        queue = [cls]
+        while queue:
+            model = queue.pop(0)
+            if not model._meta.abstract and not model._meta.proxy:
+                plugins.append(model)
+            queue.extend(model.__subclasses__())
+        return list(dict.fromkeys(plugins))
+
 
 def create_plugin_base(content_base):
     """

@@ -142,6 +142,17 @@ django-tree-queries_ as used in feincms3_):
                                      # current page
     )
 
+When plugins are spread over many apps, the base class returned by
+``create_plugin_base`` lists all concrete plugin models derived from it,
+skipping abstract and proxy models:
+
+.. code-block:: python
+
+    contents = contents_for_item(
+        article,
+        plugins=ArticlePlugin.concrete_plugins(),
+    )
+
 .. _FeinCMS: https://github.com/feincms/feincms/
 .. _django-tree-queries: https://github.com/matthiask/django-tree-queries/
 .. _feincms3: https://feincms3.readthedocs.io/

@@ -18,6 +18,9 @@ Next version
   ended up.
 - Imported ``mark_safe`` from ``django.utils.safestring`` instead of
   ``django.utils.html``, which only re-exports it.
+- Added a ``concrete_plugins()`` classmethod to plugin base classes which
+  returns all concrete (neither abstract nor proxy) plugin models derived from
+  them, e.g. for passing them to ``contents_for_item``.
 
 11.1 (2026-12-05)
 =================
