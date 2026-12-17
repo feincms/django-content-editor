@@ -28,6 +28,8 @@ def open_page(page: Page, django_server, obj):
 def save(page: Page):
     page.click("input[name='_continue']")
     expect(page.locator(".success")).to_contain_text("was changed successfully")
+    # The success message is there before the editor has initialized
+    page.wait_for_selector(".order-machine")
 
 
 def depths(obj):
