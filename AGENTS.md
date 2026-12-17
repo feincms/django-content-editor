@@ -296,7 +296,7 @@ no build step) in `content_editor/static/content_editor/`:
 `django.jQuery(init)` in `index.js` as the DOM-ready hook, so initialization
 runs _after_ Django's admin `inlines.js` setup (which runs on the jQuery ready
 queue). `admin/js/jquery.init.js` is declared as a `Media` dependency for this.
-Requires Django >= 4.1 (the project targets >= 4.2), since formset events are
+Requires Django >= 4.1 (the project targets >= 5.2), since formset events are
 native `CustomEvent`s only from 4.1 on.
 
 **Events:** `content-editor:ready`, `content-editor:activate`,
