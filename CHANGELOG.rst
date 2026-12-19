@@ -9,6 +9,12 @@ Next version
   versions are now Python 3.11 and Django 5.2.
 - Switched to ``functools.cached_property`` since Django's
   ``cached_property`` is deprecated in Django's main branch.
+- **Security:** Restricted cloning to plugins contained in the inline's
+  ``get_queryset(request)``, so users who may add but not view a plugin type
+  (or plugins hidden by the inline's queryset) cannot clone existing plugins
+  through crafted requests. This is hardening, since cloning still only copies
+  plugins of the object being edited. ``CloneForm`` accepts an optional
+  ``querysets`` argument restricting the plugins which may be cloned.
 
 11.1.1 (2026-12-09)
 ===================

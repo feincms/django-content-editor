@@ -11,7 +11,7 @@ import re
 
 import pytest
 from bs4 import BeautifulSoup
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.http import QueryDict
 from django.urls import reverse
 
@@ -264,6 +264,36 @@ def test_clone_rejects_out_of_range_values(client, ordering, depth):
         for message in response.context["messages"]
     )
     assert plugins_in(article, "sidebar") == []
+
+
+@pytest.mark.django_db
+def test_clone_only_clones_plugins_the_user_may_view(client):
+    """Users who may add but not view plugins must not clone existing ones."""
+    article = create_article()
+    plugin = article.testapp_richtext_set.get()
+
+    user = User.objects.create_user("editor", password="editor", is_staff=True)
+    user.user_permissions.set(
+        Permission.objects.filter(
+            content_type__app_label="testapp",
+            codename__in=["view_article", "change_article", "add_richtext"],
+        )
+    )
+    client.force_login(user)
+
+    url = reverse("admin:testapp_article_change", args=(article.pk,))
+    data = change_form_data(client.get(url))
+    data["_continue"] = ["Save and continue editing"]
+    data["_clone_region"] = ["main"]
+    data["_clone_ordering"] = ["1000"]
+    data["_clone"] = [f"testapp.richtext:{plugin.pk}"]
+
+    response = client.post(url, data, follow=True)
+    assert response.status_code == 200
+    assert "Cloning 0 plugins succeeded." in [
+        message.message for message in response.context["messages"]
+    ]
+    assert article.testapp_richtext_set.count() == 1
 
 
 @pytest.mark.django_db

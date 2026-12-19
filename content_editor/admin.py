@@ -9,6 +9,7 @@ from django.contrib.admin.utils import flatten_fieldsets
 from django.core import checks
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db.models import Q
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 from js_asset import JSON, ImportMap, Media, Script
@@ -357,15 +358,17 @@ class ContentEditor(RefinedModelAdmin):
         super().save_related(request, form, formsets, change)
 
         if request.POST.getlist("_clone"):
+            inlines = [
+                inline
+                for inline in self.get_inline_instances(request, form.instance)
+                if isinstance(inline, ContentEditorInline)
+                and inline.has_add_permission(request, form.instance)
+            ]
             clone_form = CloneForm(
                 request.POST,
                 parent=form.instance,
-                plugins=[
-                    inline.model
-                    for inline in self.get_inline_instances(request, form.instance)
-                    if isinstance(inline, ContentEditorInline)
-                    and inline.has_add_permission(request, form.instance)
-                ],
+                plugins=[inline.model for inline in inlines],
+                querysets=[inline.get_queryset(request) for inline in inlines],
             )
             if clone_form.is_valid():
                 count = clone_form.process()
@@ -420,15 +423,22 @@ class CloneForm(forms.Form):
     _clone_ordering = forms.IntegerField()
     _clone_depth = forms.IntegerField(required=False, min_value=0)
 
-    def __init__(self, *args, plugins, parent=None, **kwargs):
+    def __init__(self, *args, plugins, parent=None, querysets=None, **kwargs):
         """
         Only the given plugin models are cloned, and only plugins of ``parent``
-        if it is given. The ``ContentEditor`` passes both, it must not clone
-        arbitrary objects.
+        if it is given. If ``querysets`` are given, only plugins contained in
+        a queryset of their model are cloned. The ``ContentEditor`` passes
+        all of them (the querysets of its inlines), it must not clone arbitrary
+        objects or objects the user may not view.
         """
         super().__init__(*args, **kwargs)
         self.parent = parent
         self.plugins = {plugin._meta.label_lower: plugin for plugin in plugins}
+        self.querysets = None
+        if querysets is not None:
+            self.querysets = defaultdict(list)
+            for queryset in querysets:
+                self.querysets[queryset.model._meta.label_lower].append(queryset)
 
     def clean(self):
         data = super().clean()
@@ -451,6 +461,11 @@ class CloneForm(forms.Form):
             queryset = cls.get_queryset().filter(pk__in=_valid_pks(cls, pks))
             if self.parent is not None:
                 queryset = queryset.filter(parent=self.parent)
+            if self.querysets is not None:
+                allowed = Q(pk__in=[])
+                for qs in self.querysets[model]:
+                    allowed |= Q(pk__in=qs.values("pk"))
+                queryset = queryset.filter(allowed)
             instances |= {f"{model}:{obj.pk}": obj for obj in queryset}
 
         data["_clone_instances"] = [
